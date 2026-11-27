@@ -17,6 +17,7 @@ from controller import (
     order_controller,
     inventory_controller,
     admin_controller,
+    agent_generator_photo
 )
 
 router = APIRouter()
@@ -39,3 +40,4 @@ router.include_router(log_controller.router)
 router.include_router(order_controller.router)
 router.include_router(inventory_controller.router)
 router.include_router(admin_controller.router)
+router.include_router(agent_generator_photo.router)
