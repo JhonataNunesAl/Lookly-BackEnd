@@ -49,6 +49,8 @@ class Settings:
     PUBLIC_SITE_URL: str = os.getenv("PUBLIC_SITE_URL", "https://lookerstyle.lookerstyle.workers.dev").rstrip("/")
     PUBLIC_API_URL: str = os.getenv("PUBLIC_API_URL", "https://lookly-backend-2.onrender.com").rstrip("/")
 
+    GEMINI_API_KEY: str = os.getenv('GEMINI_API_KEY')
+    
     if not DATABASE_URL:
         raise ValueError("DATABASE_URL is not set in the environment variables.")
 
