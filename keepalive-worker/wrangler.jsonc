@@ -1,0 +1,20 @@
+// Worker que mantém o Lookly acordado, com horário exato (Cron Triggers do Cloudflare).
+// Conta: a do Lookly/LookerStyle (yorn.exe). NUNCA trocar pela conta do KongCode.
+// Publicar (de dentro desta pasta): npx wrangler deploy
+// Segredos (uma vez): npx wrangler secret put SUPABASE_URL / SUPABASE_ANON_KEY
+{
+  "name": "lookly-keepalive",
+  "account_id": "32b77c655e4f766e98abbc31059de734",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-18",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "BACKEND_URL": "https://lookly-backend-2.onrender.com"
+  },
+  "triggers": {
+    // A cada 10 min: acorda o backend no Render (dorme após 15 min sem acesso).
+    // A cada 3 h: consulta o banco do Supabase (pausa após 7 dias sem uso).
+    "crons": ["*/10 * * * *", "0 */3 * * *"]
+  }
+}
