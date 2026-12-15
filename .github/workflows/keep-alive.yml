@@ -1,6 +1,7 @@
-# Mantém o backend no Render (plano grátis) acordado.
-# O Render grátis "dorme" após 15 min sem acesso; este job chama a API a cada 10 min.
-# Rota usada: GET / (não toca no banco).
+# RESERVA. Quem mantém tudo acordado é o worker keepalive-worker/ (Cron do Cloudflare, horário exato).
+# O agendamento do GitHub atrasa muito (em dez/2026 rodava ~2x por dia), mas fica como segunda linha.
+# - GET /               acorda o backend no Render (dorme após 15 min sem acesso)
+# - GET /api/categories faz uma consulta real no banco do Supabase (pausa após 7 dias sem uso)
 name: Keep backend awake
 
 on:
@@ -24,4 +25,14 @@ jobs:
             sleep 20
           done
           echo "Backend não respondeu 200"
+          exit 1
+      - name: Consultar o banco (Supabase) pelo backend
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" -m 90 https://lookly-backend-2.onrender.com/api/categories || true)
+            echo "Tentativa $i: HTTP $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          echo "Consulta ao banco não respondeu 200"
           exit 1
