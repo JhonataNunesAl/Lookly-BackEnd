@@ -179,6 +179,22 @@ PASSOS: tuple[Passo, ...] = (
         ),
         registro="sql/taxa_plataforma.sql",
     ),
+    Passo(
+        nome="privacidade de profiles (nome e nascimento fora da chave pública)",
+        # Já aplicado quando não há papel `anon` (Postgres local) ou quando ele
+        # não lê mais `birth_date`.
+        existe=(
+            "SELECT 1 WHERE CASE WHEN EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') "
+            "THEN NOT has_column_privilege('anon', 'public.profiles', 'birth_date', 'SELECT') "
+            "ELSE true END"
+        ),
+        ddl=(
+            "REVOKE SELECT ON public.profiles FROM anon, authenticated",
+            "GRANT SELECT (id, username, avatar_url, bio, status, created_at, updated_at) "
+            "ON public.profiles TO anon, authenticated",
+        ),
+        registro="sql/privacidade_profiles.sql",
+    ),
 )
 
 

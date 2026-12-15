@@ -435,7 +435,7 @@ def test_guarda_nao_mexe_na_tabela_quando_a_coluna_existe(monkeypatch):
     assert run(schema_guard.garantir_schema(FakeEngine(conn))) is False
     # uma leitura do catálogo por passo, nenhum DDL
     assert len(conn.executados) == len(schema_guard.PASSOS)
-    assert all("information_schema" in e for e in conn.executados)
+    assert all(e.lstrip().upper().startswith("SELECT") for e in conn.executados)
     assert conn.commits == 0
 
 

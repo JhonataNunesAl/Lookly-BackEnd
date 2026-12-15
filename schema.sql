@@ -125,6 +125,12 @@ REVOKE UPDATE ON public.profiles FROM anon, authenticated;
 GRANT  UPDATE (username, full_name, avatar_url, bio, birth_date)
     ON public.profiles TO authenticated;
 
+-- Leitura pública só do perfil público: nome completo e data de nascimento
+-- não saem pela chave pública (LGPD). Ver sql/privacidade_profiles.sql.
+REVOKE SELECT ON public.profiles FROM anon, authenticated;
+GRANT  SELECT (id, username, avatar_url, bio, status, created_at, updated_at)
+    ON public.profiles TO anon, authenticated;
+
 -- Cria o profile no signup, em vez de depender de o cliente lembrar.
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER
